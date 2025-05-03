@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vehicle_information_management_system.mapper.TripInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.vehicle_information_management_system.pojo.TripInfo">
+            <id property="tripId" column="trip_id" jdbcType="INTEGER"/>
+            <result property="usageTime" column="usage_time" jdbcType="TIMESTAMP"/>
+            <result property="vehicleId" column="vehicle_id" jdbcType="INTEGER"/>
+            <result property="driverId" column="driver_id" jdbcType="INTEGER"/>
+            <result property="userId" column="user_id" jdbcType="INTEGER"/>
+            <result property="tripReason" column="trip_reason" jdbcType="VARCHAR"/>
+            <result property="returnTime" column="return_time" jdbcType="TIMESTAMP"/>
+            <result property="checkStatus" column="check_status" javaType="INTEGER"/>
+        <association property="vehicleInfo" javaType="com.vehicle_information_management_system.pojo.VehicleInfo">
+            <id property="vehicleId" column="v.vehicle_id" jdbcType="INTEGER"/>
+            <result property="vehicleId" column="v.vehicle_id" jdbcType="INTEGER"/>
+            <result property="licensePlate" column="v.license_plate" jdbcType="VARCHAR"/>
+        </association>
+        <association property="driverInfo" javaType="com.vehicle_information_management_system.pojo.DriverInfo">
+            <id property="driverId" column="d.driver_id" jdbcType="INTEGER"/>
+            <result property="driverId" column="d.driver_id" jdbcType="INTEGER"/>
+            <result property="name" column="d.name" jdbcType="VARCHAR"/>
+        </association>
+        <association property="userInfo" javaType="com.vehicle_information_management_system.pojo.UserInfo">
+            <id property="userId" column="u.user_id" jdbcType="INTEGER"/>
+            <result property="userId" column="u.user_id" jdbcType="INTEGER"/>
+            <result property="username" column="u.username" jdbcType="VARCHAR"/>
+        </association>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        trip_id,usage_time,vehicle_id,
+        driver_id,user_id,trip_reason,return_time
+    </sql>
+
+    <select id="getTripList" resultMap="BaseResultMap">
+        SELECT v.license_plate,v.vehicle_id,d.name,d.driver_id,u.user_id,u.username, t.* FROM trip_info t
+            LEFT JOIN user_info u ON t.user_id=u.user_id
+            LEFT JOIN driver_info d ON t.driver_id=d.driver_id
+            LEFT JOIN vehicle_info v ON v.vehicle_id=t.vehicle_id
+        ${ew.customSqlSegment}
+    </select>
+    <select id="getTripInfoByTripId" resultType="com.vehicle_information_management_system.dto.TripDto">
+        select vehicle_id from trip_info where trip_id=#{tripId}
+    </select>
+    <select id="getTripListByUserId" resultType="com.vehicle_information_management_system.dto.TripDto">
+        select * from trip_info
+     ${ew.customSqlSegment}
+    </select>
+
+    <update id="updateTripInfo" parameterType="com.vehicle_information_management_system.pojo.TripInfo">
+        update trip_info
+        set usage_time=#{usageTime},vehicle_id=#{vehicleId},driver_id=#{driverId},trip_reason=#{tripReason},return_time=#{returnTime}
+        ,check_status=#{checkStatus}
+        where trip_id=#{tripId}
+    </update>
+    <update id="batchUpdateIsProcessed">
+        update trip_info set is_processed=1 where vehicle_id in
+        <foreach collection="vehicleIds" item="item" index="index" open="(" separator="," close=")">
+        #{item}
+        </foreach>
+    </update>
+
+
+    <select id="getTripCountByDepartment" resultType="com.vehicle_information_management_system.dto.TripCount">
+        SELECT COUNT(*) AS tripCount, d.department_id FROM user_info u
+        LEFT JOIN trip_info t ON t.user_id=u.user_id
+        LEFT JOIN department_info d ON d.department_id=u.department_id
+        GROUP BY d.department_id
+    </select>
+    <select id="selectAllTrip" resultType="com.vehicle_information_management_system.dto.TripDto">
+        select * from trip_info where is_processed=0
+    </select>
+</mapper>

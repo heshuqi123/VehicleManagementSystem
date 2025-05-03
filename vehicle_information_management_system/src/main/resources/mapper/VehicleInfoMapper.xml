@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vehicle_information_management_system.mapper.VehicleInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.vehicle_information_management_system.pojo.VehicleInfo">
+            <id property="vehicleId" column="vehicle_id" jdbcType="INTEGER"/>
+            <result property="licensePlate" column="license_plate" jdbcType="VARCHAR"/>
+            <result property="manufacturer" column="manufacturer" jdbcType="VARCHAR"/>
+            <result property="productionDate" column="production_date" jdbcType="DATE"/>
+            <result property="loadCapacity" column="load_capacity" jdbcType="FLOAT"/>
+            <result property="driverId" column="driver_id" jdbcType="INTEGER"/>
+            <result property="useStatus" column="use_status" jdbcType="INTEGER"/>
+        <association property="driverInfo" javaType="com.vehicle_information_management_system.pojo.DriverInfo">
+            <id property="driverId" column="dr.driver_id" jdbcType="INTEGER"/>
+            <result property="driverId" column="driver_id" jdbcType="INTEGER"/>
+            <result property="name" column="name" jdbcType="VARCHAR"/>
+        </association>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        vehicle_id,license_plate,manufacturer,
+        production_date,load_capacity,driver_id
+    </sql>
+
+    <select id="getVehicleInfoWithDriver" resultMap="BaseResultMap">
+        select
+            vi.*,
+            dr.name,dr.driver_id
+        from vehicle_info vi left join driver_info dr on vi.driver_id = dr.driver_id
+            ${ew.customSqlSegment}
+    </select>
+
+    <resultMap id="VehicleCountMap" type="com.vehicle_information_management_system.dto.VehicleCount">
+        <result property="vehicleCount" column="vehicle_count" jdbcType="INTEGER"/>
+        <result property="departmentId" column="department_id" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <select id="getVehicleInfoByDepartment" resultMap="VehicleCountMap">
+        SELECT COUNT(v.license_plate) AS vehicle_count, de.department_id FROM
+        department_info de LEFT JOIN driver_info dr
+            ON dr.department_id=de.department_id
+            LEFT JOIN vehicle_info
+            v ON v.driver_id=dr.driver_id
+            GROUP BY de.department_name
+    </select>
+
+    <select id="getDriverByVehicle" resultType="com.vehicle_information_management_system.dto.VehicleWithDriver">
+        select
+            d.name,d.driver_id
+        from vehicle_info v left join driver_info d on v.driver_id = d.driver_id
+            where v.vehicle_id = #{vehicleId}
+    </select>
+
+    <update id="updateVehicleInfo" parameterType="com.vehicle_information_management_system.pojo.VehicleInfo">
+        update vehicle_info
+        <set>
+            <if test="licensePlate != null">
+                license_plate = #{licensePlate},
+            </if>
+            <if test="manufacturer != null">
+                manufacturer = #{manufacturer},
+            </if>
+            <if test="productionDate != null">
+                production_date = #{productionDate},
+            </if>
+            <if test="loadCapacity != null">
+                load_capacity = #{loadCapacity},
+            </if>
+            <if test="driverId != null">
+                driver_id = #{driverId},
+            </if>
+            <if test="useStatus != null">
+                use_status=#{useStatus}
+            </if>
+        </set>
+        where vehicle_id = #{vehicleId}
+    </update>
+    <update id="updateUseStatus" parameterType="com.vehicle_information_management_system.dto.VehicleDto">
+        update vehicle_info set use_status = #{useStatus} where vehicle_id = #{vehicleId}
+    </update>
+
+    <select id="selectVehicleCountByManufacturer" resultType="com.vehicle_information_management_system.dto.VehicleCount">
+        SELECT COUNT(*) AS vehicle_count,manufacturer FROM vehicle_info GROUP BY manufacturer
+    </select>
+
+    <select id="getUseStatusVehicleCount"  resultType="Integer">
+        select count(*) from vehicle_info where use_status = 1
+    </select>
+
+    <select id="getNoUseVehicleInfo" resultType="com.vehicle_information_management_system.dto.VehicleDto">
+        select vehicle_id,license_plate from vehicle_info where use_status = 0
+    </select>
+    <select id="getVehicleInfo" resultType="com.vehicle_information_management_system.dto.VehicleDto">
+        select vehicle_id,license_plate from vehicle_info
+    </select>
+
+    <update id="batchUpdateUseStatus">
+        UPDATE vehicle_info
+        SET use_status = 0
+        <where>
+            vehicle_id IN
+            <foreach item="vehicleId" collection="vehicleIds" open="(" separator="," close=")">
+                #{vehicleId}
+            </foreach>
+        </where>
+
+    </update>
+</mapper>

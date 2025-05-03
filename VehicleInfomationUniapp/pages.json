@@ -1,0 +1,131 @@
+{
+	"pages": [ 
+		{
+			"path": "pages/login/login",
+			"style": {
+				"navigationBarTitleText": "登录"
+			}
+		},
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "首页",
+				"enablePullDownRefresh": true,
+				"backgroundTextStyle": "dark",
+				"backgroundColor": "#F5F5F5"
+			}
+<<<<<<< HEAD
+=======
+		
+>>>>>>> 629a544 (update)
+		},
+	
+		{
+			"path" : "pages/profile/profile",
+			"style" : 
+			{
+				"navigationBarTitleText" : "个人中心",
+				"enablePullDownRefresh": true,
+				"backgroundTextStyle": "dark"
+<<<<<<< HEAD
+			}
+=======
+			},
+			"children":[
+				{
+					"path" : "resetPassword",
+					"style" : 
+					{
+						"navigationBarTitleText" : "修改密码",
+						"enablePullDownRefresh": true,
+						"backgroundTextStyle": "dark"
+					}
+				}
+			]
+>>>>>>> 629a544 (update)
+		},
+		{
+			"path" : "pages/apply/apply",
+			"style" : 
+			{
+				"navigationBarTitleText" : "出车申请"
+			}
+		},
+		{
+			"path" : "pages/cost/cost",
+			"style" : 
+			{
+				"navigationBarTitleText" : "行车费用"
+			}
+		},
+		{
+			"path" : "pages/my-apply/my-apply",
+			"style" : 
+			{
+				"navigationBarTitleText" : "我的申请",
+				"enablePullDownRefresh": true,
+				"backgroundTextStyle": "dark",
+				"onReachBottomDistance": 50
+			}
+		},
+		{
+			"path" : "pages/my-cost/my-cost",
+			"style" : 
+			{
+				"navigationBarTitleText": "费用记录",
+				"enablePullDownRefresh": true,
+				"backgroundTextStyle": "dark"
+			}
+<<<<<<< HEAD
+=======
+		},
+		{
+			"path" : "pages/profile/resetPassword",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+>>>>>>> 629a544 (update)
+		}
+		
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "uni-app",
+		"navigationBarBackgroundColor": "#F8F8F8",
+		"backgroundColor": "#F8F8F8",
+		"enablePullDownRefresh": true
+	},
+	"tabBar": {
+			"color": "#7A7E83",
+			"selectedColor": "#3cc51f",
+			"borderStyle": "black",
+			"backgroundColor": "#ffffff",
+			"height": "50px",
+			"fontSize": "10px",
+			"iconWidth": "24px",
+			"spacing": "3px",
+		"list": [
+			{
+				"pagePath": "pages/index/index",
+				"text": "首页",
+				"iconPath": "static/home.png",
+				"selectedIconPath": "/static/home-active.png"
+				
+			},
+			{
+				"pagePath": "pages/profile/profile",
+				"text": "个人中心",
+				"iconPath": "/static/profile.png",
+				"selectedIconPath": "/static/profile-active.png"
+			}
+		]
+	},
+	"uniIdRouter": {},
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
+		}
+	}
+}

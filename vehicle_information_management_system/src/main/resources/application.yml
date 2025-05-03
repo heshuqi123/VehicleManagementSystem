@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+#Spring??
+spring:
+  #?????
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/vehicle_information_management?serverTimezone=UTC&useUnicode=true&characterEncoding=utf8&allowMultiQueries=true&rewriteBatchedStatements=true
+    username: root
+    password: 123456
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+    format:
+      date-time: yyyy-MM-dd HH:mm:ss
+  profiles:
+    active: dev
+<<<<<<< HEAD
+=======
+
+  ai:
+    openai:
+      api-key:
+      base-url: https://api.deepseek.com
+      model: deepseek-chat
+>>>>>>> 629a544 (update)
+#mybatis??
+mybatis:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: com/vehicle_information_management_system/pojo
+  configuration:
+    map-underscore-to-camel-case: true
+#mybatis-plus??
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: assign_id
+      logic-delete-field: flag
+      logic-delete-value: 1
+<<<<<<< HEAD
+      logic-not-delete-value: 0
+=======
+      logic-not-delete-value: 0
+>>>>>>> 629a544 (update)

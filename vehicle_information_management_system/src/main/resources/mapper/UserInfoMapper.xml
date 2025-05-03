@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vehicle_information_management_system.mapper.UserInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.vehicle_information_management_system.pojo.UserInfo">
+            <id property="userId" column="user_id" jdbcType="INTEGER"/>
+            <result property="username" column="username" jdbcType="VARCHAR"/>
+            <result property="password" column="password" jdbcType="VARCHAR"/>
+            <result property="departmentId" column="department_id" jdbcType="INTEGER"/>
+            <result property="sex" column="sex" jdbcType="INTEGER"/>
+            <result property="age" column="age" jdbcType="VARCHAR"/>
+            <result property="phone" column="phone" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        user_id,username,password,
+        department_id,sex,age,
+        phone
+    </sql>
+    <select id="getPeopleCountByDepartment"
+            resultType="com.vehicle_information_management_system.dto.PeopleCount">
+        SELECT
+            COUNT(CASE
+                      WHEN dr.department_id IS NOT NULL OR u.department_id IS NOT NULL THEN 1
+                      ELSE NULL
+                END) AS peopleCount,
+            d.department_id
+        FROM department_info d
+                 LEFT JOIN driver_info dr ON dr.department_id = d.department_id
+                 LEFT JOIN user_info u ON d.department_id = u.department_id
+        GROUP BY d.department_id
+    </select>
+
+</mapper>

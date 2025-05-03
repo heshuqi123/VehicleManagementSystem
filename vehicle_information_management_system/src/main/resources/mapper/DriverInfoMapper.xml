@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vehicle_information_management_system.mapper.DriverInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.vehicle_information_management_system.pojo.DriverInfo">
+            <id property="driverId" column="driver_id" jdbcType="INTEGER"/>
+            <result property="name" column="name" jdbcType="VARCHAR"/>
+            <result property="gender" column="gender" jdbcType="INTEGER"/>
+            <result property="age" column="age" jdbcType="INTEGER"/>
+            <result property="phone" column="phone" jdbcType="VARCHAR"/>
+            <result property="departmentId" column="department_id" jdbcType="INTEGER"/>
+            <result property="address" column="address" jdbcType="VARCHAR"/>
+            <result property="idNumber" column="id_number" jdbcType="VARCHAR"/>
+        <association property="departmentInfo" javaType="com.vehicle_information_management_system.pojo.DepartmentInfo">
+            <id property="departmentId" column="de.department_id" jdbcType="INTEGER"/>
+            <result property="departmentId" column="department_id" jdbcType="INTEGER"/>
+            <result property="departmentName" column="department_name" jdbcType="VARCHAR"/>
+        </association>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        driver_id,name,gender,age,
+        phone,department_id,address,
+        id_number,
+    </sql>
+
+    <select id="getDriverInfoWithDepartment" resultMap="BaseResultMap">
+        select
+            dr.driver_id,
+            dr.name,
+            dr.gender,
+            dr.age,
+            dr.phone,
+            dr.department_id,
+            dr.address,
+            dr.id_number,
+        de.department_id,de.department_name
+        from driver_info dr left join department_info de on dr.department_id = de.department_id
+            ${ew.customSqlSegment}
+        </select>
+
+
+    <resultMap id="DepartmentCountResultMap" type="com.vehicle_information_management_system.dto.EmployeeCount">
+        <result property="employeeCount" column="employee_count" jdbcType="INTEGER"/>
+        <result property="departmentId" column="department_id" jdbcType="INTEGER"/>
+    </resultMap>
+
+
+    <select id="getDriverInfoByDepartment" resultMap="DepartmentCountResultMap">
+        SELECT COUNT(*) AS employee_count, de.department_id
+        FROM driver_info dr LEFT JOIN
+            department_info de ON dr.department_id=de.department_id
+        GROUP BY de.department_name
+    </select>
+
+    <update id="updateDriverInfo" parameterType="com.vehicle_information_management_system.pojo.DriverInfo">
+        update driver_info
+        <set>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="gender != null">
+                gender = #{gender},
+            </if>
+            <if test="age != null">
+                age = #{age},
+            </if>
+            <if test="phone != null">
+                phone = #{phone},
+            </if>
+            <if test="departmentId != null">
+                department_id = #{departmentId},
+            </if>
+            <if test="address != null">
+                address = #{address},
+            </if>
+            <if test="idNumber != null">
+                id_number = #{idNumber},
+            </if>
+        </set>
+        where driver_id = #{driverId}
+    </update>
+
+    <select id="getEmployeeCountByAge" resultType="com.vehicle_information_management_system.dto.EmployeeCount">
+        SELECT COUNT(*) AS employeeCount,age FROM driver_info GROUP BY age
+    </select>
+</mapper>
